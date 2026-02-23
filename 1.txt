@@ -1,0 +1,26 @@
+POST /queue/join? HTTP/1.1
+Host: 192.168.50.193:9872
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 Edg/145.0.0.0
+Accept: */*
+Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+Origin: http://192.168.50.193:9872
+Referer: http://192.168.50.193:9872/
+Accept-Encoding: gzip, deflate
+content-type: application/json
+Content-Length: 767
+
+{"data":["你好，你好，你好","中文",{"path":"E:\\software\\GPT-SoVITS-v2pro-20250604\\GPT-SoVITS-v2pro-20250604\\TEMP\\gradio\\b4541fddd486dfe76ca9d18027c45af70123e94344c4f51c37d0d8a9e0079072\\xxb_36.wav","url":"http://192.168.50.193:9872/file=E:\\software\\GPT-SoVITS-v2pro-20250604\\GPT-SoVITS-v2pro-20250604\\TEMP\\gradio\\b4541fddd486dfe76ca9d18027c45af70123e94344c4f51c37d0d8a9e0079072\\xxb_36.wav","orig_name":"xxb_36.wav","size":1217204,"mime_type":"audio/wav","meta":{"_type":"gradio.FileData"}},null,"哇，谁住在这里呀，好漂亮，这个房子和那边风格还不一样。","中文",5,1,1,"凑四句一切",20,1,false,true,0.3,4152397493,true,true,1.35,32,false],"event_data":null,"fn_index":1,"trigger_id":64,"session_hash":"uwyns79v9en"}
+
+响应
+HTTP/1.1 200 OK
+date: Sat, 21 Feb 2026 16:53:50 GMT
+server: uvicorn
+content-type: application/json
+access-control-allow-credentials: true
+access-control-allow-origin: http://192.168.50.193:9872
+vary: Origin
+Content-Length: 47
+
+{"event_id":"70490c99e26c4716b6a7aff46c054284"}
+
+
