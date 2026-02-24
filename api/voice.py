@@ -16,8 +16,12 @@ from services.ResponseManage import ResponseManage
 from services.tts_service import generate_tts
 from services.text_split import split_text
 from services.ResponseManage import ResponseManage
+from models.ModelAudioInfo import TTSModel,AudioInfo
 
+from services.tts_processor import TTSProcessor
 
+# 全局TTS处理器实例
+tts_processor = TTSProcessor()
 
 
 # 简单的全局状态管理
@@ -47,11 +51,16 @@ class TTS_init:
     tts_init_flag = False
     session_id: str
     ref_audio_path: str = None
+    TTSModel: TTSModel
+    AudioInfo: AudioInfo
 
-    def __init__(self, session_id: str):
+
+    def __init__(self, session_id: str,TTSModel:TTSModel,AudioInfo:AudioInfo):
         self.session_id = session_id
         self.tts_init_flag = False
         self.ref_audio_path = ""
+        self.TTSModel = TTSModel
+        self.AudioInfo = AudioInfo
 
     # 修改 TTS_init 的 init 方法验证逻辑
     def init(self):
@@ -69,7 +78,7 @@ class TTS_init:
             print(f"开始TTS初始化，session_id: {self.session_id}")
 
             # 请求初始化
-            response_init = ResponseManage(base_url, self.session_id)
+            response_init = ResponseManage(base_url, self.session_id,self.TTSModel,self.AudioInfo)
 
 
             # 模型初始化
@@ -80,6 +89,7 @@ class TTS_init:
             print("正在进行参考音频初始化...")
             response_init.ck_wav_step()
             self.ref_audio_path = response_init.ref_audio_path
+
             if self.ref_audio_path and not GLOBAL_TTS_STATUS["default_ref_audio"]:
                 GLOBAL_TTS_STATUS["default_ref_audio"] = self.ref_audio_path
 
@@ -108,21 +118,19 @@ class TTS_init:
             GLOBAL_TTS_STATUS["failed_requests"] += 1
             return False
 
-def get_ref_audio_info(ref_audio_path: str, base_url: str):
-    if ref_audio_path:
-        return {
-            "path": ref_audio_path,
-            "url": f"{base_url}/file={ref_audio_path}",
-            "orig_name": "xxb_36.wav",
-            "size": 1217204,
-            "mime_type": "audio/wav",
-            "meta": {"_type": "gradio.FileData"}
-        }
-    return  None
+def get_ref_audio_info(self,ref_audio_path: str, base_url: str):
+    self.AudioInfo.ref_audio_path=ref_audio_path
+    print("get_ref_audio_info返回的信息")
+    print(self.AudioInfo.get_audio_info())
+    return self.AudioInfo.get_audio_info()
 
 @router.post("/voice_chat_safe")
 async def voice_chat(req: VoiceRequest):
-    TTS_go = TTS_init(req.session_id)
+    # 方法3：使用正斜杠（跨平台友好）
+    audioinfo = AudioInfo(local_file_path="D:/code/python/langchain_learn/voice-sovits-fastapi/services/xxb_36.wav",base_url=base_url)
+
+    ttsmodel = TTSModel(gpt_model="GPT_weights_v2Pro/xxb-e30.ckpt",sovits_model="SoVITS_weights_v2Pro/xxb_e20_s1900.pth")
+    TTS_go = TTS_init(req.session_id, ttsmodel, audioinfo)
     if not TTS_go.init():
         return {"text": "TTS初始化失败", "audio_id": "语音不可用"}
 

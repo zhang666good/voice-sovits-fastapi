@@ -2,6 +2,7 @@ import os
 import uuid
 from time import sleep
 from tkinter import BooleanVar
+from models.ModelAudioInfo import TTSModel,AudioInfo
 
 import requests
 
@@ -17,13 +18,20 @@ class ResponseManage:
     model_step_flag= False
     ck_wav_step_flag= False
     ref_audio_path:str=None
+    local_file:str=None
+    gpt_model:str="GPT_weights_v2Pro/xxb-e30.ckpt"
+    sovits_model:str="SoVITS_weights_v2Pro/xxb_e20_s1900.pth"
 
 
-    def __init__(self, base_url: str, session_hash: str = str(uuid.uuid4())[:8]):
+    def __init__(self, base_url: str, session_hash: str = str(uuid.uuid4())[:8],TTSModel:TTSModel=None,AudioInfo:AudioInfo= None):
 
         print("初始化ResponseManage")
         self.base_url = base_url
         self.session_hash = session_hash
+        self.gpt_model=TTSModel.get_model_info()["gpt_model"]
+        self.sovits_model=TTSModel.get_model_info()["sovits_model"]
+        self.local_file=AudioInfo.get_local_path()
+
 
         try:
             # 添加超时和异常处理
@@ -85,7 +93,7 @@ class ResponseManage:
 
         url = f"{self.base_url}/queue/join?"
         payload = {
-            "data": ["GPT_weights_v2Pro/xxb-e30.ckpt"],
+            "data": [f"{self.gpt_model}"],
             "event_data": None,
             "fn_index": 4,
             "trigger_id": 5,
@@ -100,7 +108,12 @@ class ResponseManage:
             print("\n")
             return self.get_event_id(response)
         else:
+            print("选择GPT模型失败")
             return "选择GPT模型异常"
+
+
+    def get_ref_audio_path(self):
+        return self.get_ref_audio_path
 
 
 
@@ -109,7 +122,7 @@ class ResponseManage:
     def select_sovits_model(self):
         url = f"{self.base_url}/queue/join?"
         payload = {
-            "data": ["SoVITS_weights_v2Pro/xxb_e20_s1900.pth", "中文", "中文"],
+            "data": [f"{self.sovits_model}", "中文", "中文"],
             "event_data": None,
             "fn_index": 3,
             "trigger_id": 6,
@@ -145,7 +158,7 @@ class ResponseManage:
         """上传参考音频文件第二步 - 修复版本"""
         try:
             url = f"{self.base_url}/upload?upload_id={self.upload_id}"
-            file_path = "D:\\code\\python\\langchain_learn\\voice-sovits-fastapi\\services\\xxb_36.wav"
+            file_path = self.local_file
 
             # 验证文件是否存在
             if not os.path.exists(file_path):

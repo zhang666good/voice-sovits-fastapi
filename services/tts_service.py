@@ -90,7 +90,50 @@ def generate_tts(session_hash: str, text: str, speaker: str, base_url: str, ref_
         print("打印audio_info", audio_info)
 
         remote_url = audio_info["url"]
-        print("remote_url: " + remote_url)
+        # 在 generate_tts 函数中添加URL端口修正逻辑
+        remote_url = audio_info["url"]
+        print("原始remote_url: " + remote_url)
+
+        # 更完善的URL端口修正逻辑
+        import re
+
+        # 情况1: URL中包含 :80 端口，替换为 :9872
+        if ':80/' in remote_url:
+            corrected_url = remote_url.replace(':80/', ':9872/')
+            print(f"修正80端口: {remote_url} -> {corrected_url}")
+            remote_url = corrected_url
+        # 情况2: URL中没有端口号，添加 :9872 端口
+        elif re.match(r'^http://server\.wlove\.top/', remote_url):
+            corrected_url = remote_url.replace('http://server.wlove.top/', 'http://server.wlove.top:9872/')
+            print(f"添加缺失端口: {remote_url} -> {corrected_url}")
+            remote_url = corrected_url
+        # 情况3: 其他可能的端口问题
+        elif ':80' in remote_url:
+            corrected_url = re.sub(r':80(?=/|$)', ':9872', remote_url)
+            if corrected_url != remote_url:
+                print(f"修正其他80端口: {remote_url} -> {corrected_url}")
+                remote_url = corrected_url
+        else:
+            print("URL端口无需修正")
+
+        # 添加备选方案：如果主URL下载失败，尝试使用本地base_url
+        try:
+            r = requests.get(remote_url, stream=True, timeout=30)
+            r.raise_for_status()
+        except requests.exceptions.RequestException as e:
+            print(f"⚠️ 主URL下载失败: {e}")
+            print("🔄 尝试使用本地base_url下载...")
+
+            # 从audio_info中提取文件路径，构建本地下载URL
+            file_path = audio_info.get("path", "")
+            if file_path:
+                from core.config import base_url
+                local_download_url = f"{base_url}/file={file_path}"
+                print(f"使用本地URL下载: {local_download_url}")
+                r = requests.get(local_download_url, stream=True, timeout=30)
+                r.raise_for_status()
+            else:
+                raise Exception(f"无法构建本地下载URL，原错误: {e}")
 
         # 随机生成audio_id
         audio_id = str(uuid.uuid4())

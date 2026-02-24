@@ -14,3 +14,10 @@ def get_llm_ollama():
         openai_api_key="sk-clnvctggkvfowjlv",
         base_url="http://localhost:11434/v1",
         temperature=0.7)
+def get_llm_qwen3():
+        return ChatOpenAI(
+
+        model_name="qwen3:30b",
+        openai_api_key="sk-clnvctggkvfowjlv",
+        base_url="http://server.wlove.top:11434/v1",
+        temperature=0.7)
